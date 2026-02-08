@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-1">
+                        <i class="bi bi-clock"></i> {{ title }}
+                    </h1>
+                    <p class="text-muted">
+                        {% if form.instance.pk %}
+                            Update showtime details
+                        {% else %}
+                            Schedule a new movie showtime
+                        {% endif %}
+                    </p>
+                </div>
+                <a href="{% url 'manage_showtimes' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Showtimes
+                </a>
+            </div>
+
+            <!-- Display Form Errors -->
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <h5><i class="bi bi-exclamation-triangle"></i> Please correct the following errors:</h5>
+                <ul class="mb-0">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li><strong>{{ field|title }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Form Card -->
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Movie Selection -->
+                        <div class="mb-3">
+                            <label for="id_movie" class="form-label fw-bold">Movie *</label>
+                            {{ form.movie }}
+                            {% if form.movie.errors %}
+                            <div class="text-danger small">
+                                {{ form.movie.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Theater Selection -->
+                        <div class="mb-3">
+                            <label for="id_theater" class="form-label fw-bold">Theater *</label>
+                            {{ form.theater }}
+                            {% if form.theater.errors %}
+                            <div class="text-danger small">
+                                {{ form.theater.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Date and Time Row -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="id_date" class="form-label fw-bold">Date *</label>
+                                <input type="date" 
+                                       name="date" 
+                                       id="id_date" 
+                                       class="form-control" 
+                                       value="{{ form.date.value|default:''|date:'Y-m-d' }}"
+                                       required>
+                                {% if form.date.errors %}
+                                <div class="text-danger small">
+                                    {{ form.date.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_start_time" class="form-label fw-bold">Start Time *</label>
+                                <input type="time" 
+                                       name="start_time" 
+                                       id="id_start_time" 
+                                       class="form-control" 
+                                       value="{{ form.start_time.value|default:'18:00' }}"
+                                       required>
+                                {% if form.start_time.errors %}
+                                <div class="text-danger small">
+                                    {{ form.start_time.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Price and Seats Row -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="id_price" class="form-label fw-bold">Ticket Price (₹) *</label>
+                                <input type="number" 
+                                       name="price" 
+                                       id="id_price" 
+                                       class="form-control" 
+                                       value="{{ form.price.value|default:'350' }}"
+                                       min="100"
+                                       max="2000"
+                                       step="50"
+                                       required>
+                                {% if form.price.errors %}
+                                <div class="text-danger small">
+                                    {{ form.price.errors }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Price per seat (₹100 - ₹2000)</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_available_seats" class="form-label fw-bold">Available Seats *</label>
+                                <input type="number" 
+                                       name="available_seats" 
+                                       id="id_available_seats" 
+                                       class="form-control" 
+                                       value="{{ form.available_seats.value|default:'100' }}"
+                                       min="1"
+                                       max="300"
+                                       required>
+                                {% if form.available_seats.errors %}
+                                <div class="text-danger small">
+                                    {{ form.available_seats.errors }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Maximum seats available for booking</small>
+                            </div>
+                        </div>
+
+                        <!-- End Time (optional) -->
+                        <div class="mb-3">
+                            <label for="id_end_time" class="form-label fw-bold">End Time (Optional)</label>
+                            <input type="time" 
+                                   name="end_time" 
+                                   id="id_end_time" 
+                                   class="form-control" 
+                                   value="{{ form.end_time.value|default:'' }}">
+                            {% if form.end_time.errors %}
+                            <div class="text-danger small">
+                                {{ form.end_time.errors }}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">Will be auto-calculated based on movie duration</small>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a href="{% url 'manage_showtimes' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}
+                                    <i class="bi bi-save"></i> Update Showtime
+                                {% else %}
+                                    <i class="bi bi-calendar-plus"></i> Add Showtime
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Instructions -->
+            <div class="alert alert-info mt-3">
+                <h6><i class="bi bi-info-circle"></i> Important Notes</h6>
+                <ul class="mb-0">
+                    <li>Date must be today or in the future</li>
+                    <li>Start time should be in 24-hour format</li>
+                    <li>End time is optional - will be calculated from movie duration</li>
+                    <li>Price should be between ₹100 and ₹2000</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate end time based on movie duration
+document.addEventListener('DOMContentLoaded', function() {
+    const movieSelect = document.getElementById('id_movie');
+    const startTimeInput = document.getElementById('id_start_time');
+    const endTimeInput = document.getElementById('id_end_time');
+    
+    // Parse movie durations from option text
+    function getMovieDuration(movieOptionText) {
+        // Extract duration from text like "Movie Title (Genre, 120min)"
+        const match = movieOptionText.match(/\(.*?(\d+)min\)/);
+        return match ? parseInt(match[1]) : 0;
+    }
+    
+    function calculateEndTime() {
+        const selectedOption = movieSelect.options[movieSelect.selectedIndex];
+        const movieText = selectedOption.text;
+        const startTime = startTimeInput.value;
+        
+        if (movieText && startTime) {
+            const duration = getMovieDuration(movieText);
+            
+            if (duration > 0) {
+                const [hours, minutes] = startTime.split(':').map(Number);
+                
+                // Add duration to start time
+                const totalMinutes = hours * 60 + minutes + duration;
+                const endHours = Math.floor(totalMinutes / 60) % 24;
+                const endMinutes = totalMinutes % 60;
+                
+                // Format as HH:MM
+                const formattedEndTime = 
+                    endHours.toString().padStart(2, '0') + ':' + 
+                    endMinutes.toString().padStart(2, '0');
+                
+                endTimeInput.value = formattedEndTime;
+            }
+        }
+    }
+    
+    movieSelect.addEventListener('change', calculateEndTime);
+    startTimeInput.addEventListener('change', calculateEndTime);
+    
+    // Set default date to tomorrow if empty
+    const dateInput = document.getElementById('id_date');
+    if (!dateInput.value) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Movie{% else %}Add New Movie{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header {% if form.instance.pk %}bg-warning text-dark{% else %}bg-primary text-white{% endif %}">
+                <h4 class="mb-0">
+                    <i class="bi bi-film"></i> 
+                    {% if form.instance.pk %}
+                        Edit Movie: {{ form.instance.title }}
+                    {% else %}
+                        Add New Movie
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label">Movie Title *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="text-danger">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">Description *</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <!-- Duration -->
+                        <div class="col-md-4 mb-3">
+                            <label for="id_duration" class="form-label">Duration (minutes) *</label>
+                            {{ form.duration }}
+                            {% if form.duration.errors %}
+                            <div class="text-danger">{{ form.duration.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Genre -->
+                        <div class="col-md-4 mb-3">
+                            <label for="id_genre" class="form-label">Genre *</label>
+                            {{ form.genre }}
+                            {% if form.genre.errors %}
+                            <div class="text-danger">{{ form.genre.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="col-md-4 mb-3">
+                            <label for="id_rating" class="form-label">Rating (0-10) *</label>
+                            {{ form.rating }}
+                            {% if form.rating.errors %}
+                            <div class="text-danger">{{ form.rating.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Release Date -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_release_date" class="form-label">Release Date *</label>
+                            {{ form.release_date }}
+                            {% if form.release_date.errors %}
+                            <div class="text-danger">{{ form.release_date.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Trailer URL -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_trailer_url" class="form-label">Trailer URL (Optional)</label>
+                            {{ form.trailer_url }}
+                            {% if form.trailer_url.errors %}
+                            <div class="text-danger">{{ form.trailer_url.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Poster Image -->
+                    <div class="mb-3">
+                        <label for="id_poster" class="form-label">Movie Poster (Optional)</label>
+                        {% if form.instance.poster %}
+                        <div class="mb-2">
+                            <img src="{{ form.instance.poster.url }}" alt="Current poster" class="img-thumbnail" style="max-height: 200px;">
+                        </div>
+                        {% endif %}
+                        {{ form.poster }}
+                        {% if form.poster.errors %}
+                        <div class="text-danger">{{ form.poster.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Upload poster image (Recommended: 300x450px)</small>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'movie_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Movies
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> 
+                            {% if form.instance.pk %}Update Movie{% else %}Add Movie{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="card mt-3 shadow-sm">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle text-primary"></i> Quick Tips</h6>
+                <ul class="mb-0">
+                    <li>Fields marked with * are required</li>
+                    <li>Duration should be in minutes (e.g., 120 for 2 hours)</li>
+                    <li>Rating should be between 0.0 and 10.0</li>
+                    <li>For trailer URL, use YouTube embed link</li>
+                    <li>Poster image is optional but recommended for better display</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add some styling to form fields -->
+<style>
+input, textarea, select {
+    width: 100% !important;
+    padding: 8px !important;
+    border: 1px solid #dee2e6 !important;
+    border-radius: 4px !important;
+}
+
+textarea {
+    height: 120px !important;
+    resize: vertical !important;
+}
+</style>
+{% endblock %}

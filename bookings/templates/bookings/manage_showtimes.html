@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Showtimes - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">
+                <i class="bi bi-clock-history"></i> Manage Showtimes
+            </h1>
+            <p class="text-muted">Add, edit or remove movie showtimes</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+            <a href="{% url 'add_showtime' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add New Showtime
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Options -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2">
+                <div class="col-md-4">
+                    <input type="date" 
+                           name="date" 
+                           class="form-control" 
+                           value="{{ filter_date|default:'' }}"
+                           placeholder="Filter by date">
+                </div>
+                <div class="col-md-4">
+                    <select name="movie" class="form-select">
+                        <option value="">All Movies</option>
+                        {% for movie in movies %}
+                        <option value="{{ movie.id }}" {% if filter_movie == movie.id|stringformat:"s" %}selected{% endif %}>
+                            {{ movie.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter"></i> Filter
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{% url 'manage_showtimes' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h2 class="text-primary mb-0">{{ showtimes.count }}</h2>
+                    <p class="text-muted mb-0">Total Showtimes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h2 class="text-success mb-0">{{ upcoming_count }}</h2>
+                    <p class="text-muted mb-0">Upcoming</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h2 class="text-warning mb-0">{{ past_count }}</h2>
+                    <p class="text-muted mb-0">Past</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <h2 class="text-info mb-0">{{ low_availability_count }}</h2>
+                    <p class="text-muted mb-0">Low Availability</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Showtimes Table -->
+    <div class="card shadow">
+        <div class="card-body">
+            {% if showtimes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Movie</th>
+                            <th>Theater</th>
+                            <th>Date & Time</th>
+                            <th>Price</th>
+                            <th>Available Seats</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for showtime in showtimes %}
+                        <tr>
+                            <td>
+                                <strong>{{ showtime.movie.title }}</strong><br>
+                                <small class="text-muted">{{ showtime.movie.genre }}</small>
+                            </td>
+                            <td>
+                                {{ showtime.theater.name }}<br>
+                                <small class="text-muted">{{ showtime.theater.location }}</small>
+                            </td>
+                            <td>
+                                {{ showtime.date|date:"d M Y" }}<br>
+                                <small>{{ showtime.start_time|time:"h:i A" }}</small>
+                            </td>
+                            <td>₹{{ showtime.price }}</td>
+                            <td>
+                                <span class="badge {% if showtime.available_seats > 20 %}bg-success{% elif showtime.available_seats > 0 %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ showtime.available_seats }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if showtime.date < today %}
+                                <span class="badge bg-secondary">Past</span>
+                                {% else %}
+                                <span class="badge bg-success">Upcoming</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'edit_showtime' showtime.pk %}" class="btn btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'delete_showtime' showtime.pk %}" class="btn btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- No Showtimes -->
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x display-1 text-muted mb-3"></i>
+                <h3 class="mb-3">No Showtimes Found</h3>
+                <p class="text-muted mb-4">Start by adding your first showtime.</p>
+                <a href="{% url 'add_showtime' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Add First Showtime
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Instructions -->
+    <div class="alert alert-info mt-4">
+        <h6><i class="bi bi-info-circle"></i> Quick Guide</h6>
+        <ul class="mb-0">
+            <li>Add showtimes for movies that have been added to the system</li>
+            <li>Select from existing theaters (add theaters via Django Admin)</li>
+            <li>Set appropriate prices and seat availability</li>
+            <li>Users can book tickets for upcoming showtimes</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // Set today's date for status comparison
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const dateCells = document.querySelectorAll('td:nth-child(3)');
+        
+        dateCells.forEach(cell => {
+            const dateText = cell.textContent.trim();
+            // You can add JavaScript logic here if needed
+        });
+    });
+</script>
+{% endblock %}

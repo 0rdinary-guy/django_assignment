@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Tickets - {{ showtime.movie.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-1">
+                        <i class="bi bi-ticket-perforated"></i> Book Tickets
+                    </h1>
+                    <p class="text-muted">Book your seats for {{ showtime.movie.title }}</p>
+                </div>
+                <a href="{% url 'movie_detail' showtime.movie.id %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Movie
+                </a>
+            </div>
+
+            <!-- Booking Progress -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-center">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 40px; height: 40px;">
+                                1
+                            </div>
+                            <small>Select Seats</small>
+                        </div>
+                        <div class="flex-grow-1 border-top mx-3"></div>
+                        <div class="text-center">
+                            <div class="bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                 style="width: 40px; height: 40px;">
+                                2
+                            </div>
+                            <small>Confirmation</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Showtime Details -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-info-circle"></i> Showtime Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">{{ showtime.movie.title }}</h4>
+                            <div class="mb-3">
+                                <span class="badge bg-primary">{{ showtime.movie.genre }}</span>
+                                <span class="badge bg-info text-dark ms-1">
+                                    <i class="bi bi-clock"></i> {{ showtime.movie.duration }} min
+                                </span>
+                                <span class="badge bg-warning text-dark ms-1">
+                                    <i class="bi bi-star"></i> {{ showtime.movie.rating }}/10
+                                </span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6><i class="bi bi-building"></i> Theater Details</h6>
+                                <p class="mb-1"><strong>{{ showtime.theater.name }}</strong></p>
+                                <p class="text-muted mb-0">
+                                    <i class="bi bi-geo-alt"></i> {{ showtime.theater.location }}
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6><i class="bi bi-calendar-event"></i> Timing</h6>
+                                <p class="mb-1">
+                                    <strong>Date:</strong> {{ showtime.date|date:"l, d M Y" }}
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Time:</strong> {{ showtime.start_time|time:"h:i A" }}
+                                </p>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <h6><i class="bi bi-cash"></i> Payment Method</h6>
+                                <p class="mb-0">Cash on Delivery only. Pay at the theater counter when collecting tickets.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Form -->
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="bi bi-cart-check"></i> Booking Form
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" novalidate>
+                                {% csrf_token %}
+                                
+                                <!-- Price Display -->
+                                <div class="alert alert-success">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5 class="mb-0">₹{{ showtime.price }}</h5>
+                                            <small class="text-muted">per seat</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <small class="d-block">Available Seats</small>
+                                            <span class="badge {% if showtime.available_seats > 20 %}bg-success{% elif showtime.available_seats > 0 %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ showtime.available_seats }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Seat Selection -->
+                                <div class="mb-4">
+                                    <label for="id_seats" class="form-label fw-bold">
+                                        <i class="bi bi-people"></i> Number of Seats
+                                    </label>
+                                    <div class="input-group">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="decreaseSeats()">
+                                            <i class="bi bi-dash"></i>
+                                        </button>
+                                        <input type="number" 
+                                               name="seats" 
+                                               id="id_seats" 
+                                               class="form-control text-center" 
+                                               value="1"
+                                               min="1" 
+                                               max="{{ showtime.available_seats|default:'10' }}"
+                                               required>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="increaseSeats()">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">
+                                        Select between 1 and {{ showtime.available_seats }} seats (maximum 10 per booking)
+                                    </div>
+                                </div>
+
+                                <!-- Price Calculation -->
+                                <div class="mb-4">
+                                    <h6>Price Breakdown</h6>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Seats × ₹{{ showtime.price }}</span>
+                                        <span id="seat-price">₹{{ showtime.price }}</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Total Amount</strong>
+                                        <strong id="total-price">₹{{ showtime.price }}</strong>
+                                    </div>
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="form-check mb-4">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="text-decoration-none">Terms & Conditions</a> and understand that:
+                                        <ul class="small mt-1 mb-0">
+                                            <li>Payment will be made at theater counter</li>
+                                            <li>Tickets are non-refundable</li>
+                                            <li>Cancellation allowed up to 3 hours before showtime</li>
+                                            <li>Arrive 30 minutes before showtime</li>
+                                        </ul>
+                                    </label>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="bi bi-check-circle"></i> Confirm Booking
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Important Information -->
+            <div class="card shadow">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Important Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-clock-history display-6 text-primary mb-2"></i>
+                                <h6>Arrive Early</h6>
+                                <p class="small mb-0">Please arrive 30 minutes before showtime</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-cash display-6 text-success mb-2"></i>
+                                <h6>Cash Payment</h6>
+                                <p class="small mb-0">Pay at theater counter when collecting tickets</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center">
+                                <i class="bi bi-id-card display-6 text-info mb-2"></i>
+                                <h6>Bring ID Proof</h6>
+                                <p class="small mb-0">Carry booking confirmation and ID proof</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Price calculation
+const pricePerSeat = {{ showtime.price }};
+const maxSeats = Math.min({{ showtime.available_seats }}, 10);
+
+function updatePrice() {
+    const seatsInput = document.getElementById('id_seats');
+    const seats = parseInt(seatsInput.value) || 1;
+    const totalPrice = seats * pricePerSeat;
+    
+    document.getElementById('seat-price').textContent = '₹' + (seats * pricePerSeat);
+    document.getElementById('total-price').textContent = '₹' + totalPrice;
+}
+
+function increaseSeats() {
+    const seatsInput = document.getElementById('id_seats');
+    let seats = parseInt(seatsInput.value) || 1;
+    if (seats < maxSeats) {
+        seatsInput.value = seats + 1;
+        updatePrice();
+    }
+}
+
+function decreaseSeats() {
+    const seatsInput = document.getElementById('id_seats');
+    let seats = parseInt(seatsInput.value) || 1;
+    if (seats > 1) {
+        seatsInput.value = seats - 1;
+        updatePrice();
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    const seatsInput = document.getElementById('id_seats');
+    seatsInput.addEventListener('change', updatePrice);
+    seatsInput.addEventListener('input', updatePrice);
+    updatePrice();
+    
+    // Set maximum seats
+    seatsInput.max = maxSeats;
+});
+</script>
+
+<style>
+.card {
+    border: none;
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.badge {
+    font-size: 0.8em;
+}
+.input-group button {
+    width: 45px;
+}
+</style>
+{% endblock %}

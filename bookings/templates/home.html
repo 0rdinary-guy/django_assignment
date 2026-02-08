@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Movie Booking System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section bg-dark text-white py-5 mb-5 rounded" style="
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">🎬 Book Your Movie Experience</h1>
+                <p class="lead mb-4">Watch the latest blockbusters in premium theaters. Book tickets online and enjoy cash on delivery payment.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'movie_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-film"></i> Browse Movies
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus"></i> Sign Up Free
+                    </a>
+                    {% else %}
+                    <a href="{% url 'my_bookings' %}" class="btn btn-success btn-lg">
+                        <i class="bi bi-ticket"></i> My Bookings
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Movies Section -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-star-fill text-warning"></i> Featured Movies
+        </h2>
+        <a href="{% url 'movie_list' %}" class="btn btn-outline-primary">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    
+    {% if featured_movies %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for movie in featured_movies %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                {% if movie.poster %}
+                <img src="{{ movie.poster.url }}" class="card-img-top" alt="{{ movie.title }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="bi bi-camera-video-off text-white" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ movie.title|truncatechars:30 }}</h5>
+                        <span class="badge bg-warning text-dark">
+                            ⭐ {{ movie.rating }}
+                        </span>
+                    </div>
+                    <p class="card-text text-muted small">
+                        <i class="bi bi-clock"></i> {{ movie.duration }} mins | 
+                        <i class="bi bi-tag"></i> {{ movie.genre }}
+                    </p>
+                    <p class="card-text">{{ movie.description|truncatewords:15 }}</p>
+                    <div class="mt-3 d-flex justify-content-between align-items-center">
+                        <small class="text-primary">
+                            <i class="bi bi-calendar-event"></i> {{ movie.release_date|date:"d M Y" }}
+                        </small>
+                        <a href="{% url 'movie_detail' movie.pk %}" class="btn btn-sm btn-primary">
+                            View & Book
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-light rounded">
+        <i class="bi bi-film display-1 text-muted mb-3"></i>
+        <h3 class="mb-3">No movies available yet</h3>
+        <p class="text-muted mb-4">Check back soon for new releases!</p>
+        {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'movie_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Your First Movie
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- How It Works Section -->
+<div class="mb-5">
+    <h2 class="text-center mb-4">How It Works</h2>
+    <div class="row g-4">
+        <div class="col-md-3 text-center">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-search display-6"></i>
+                    </div>
+                    <h5 class="card-title">1. Browse Movies</h5>
+                    <p class="card-text text-muted">Explore latest releases and popular movies</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-calendar-check display-6"></i>
+                    </div>
+                    <h5 class="card-title">2. Select Showtime</h5>
+                    <p class="card-text text-muted">Choose date, time and theater</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-ticket display-6"></i>
+                    </div>
+                    <h5 class="card-title">3. Book Tickets</h5>
+                    <p class="card-text text-muted">Select seats and confirm booking</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-cash display-6"></i>
+                    </div>
+                    <h5 class="card-title">4. Cash on Delivery</h5>
+                    <p class="card-text text-muted">Pay at theater when collecting tickets</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="bg-light p-4 rounded mb-5">
+    <div class="row text-center">
+        <div class="col-md-3 mb-3">
+            <div class="p-3">
+                <h2 class="text-primary mb-0">{{ featured_movies.count }}</h2>
+                <p class="text-muted mb-0">Movies</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="p-3">
+                <h2 class="text-primary mb-0">5+</h2>
+                <p class="text-muted mb-0">Theaters</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="p-3">
+                <h2 class="text-primary mb-0">100%</h2>
+                <p class="text-muted mb-0">Secure Booking</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="p-3">
+                <h2 class="text-primary mb-0">💵</h2>
+                <p class="text-muted mb-0">Cash on Delivery</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Releases (if any) -->
+{% if upcoming_movies %}
+<div class="mb-5">
+    <h2 class="mb-4">Upcoming Releases</h2>
+    <div class="row">
+        {% for movie in upcoming_movies %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ movie.title }}</h5>
+                    <p class="card-text"><small class="text-muted">Releasing on {{ movie.release_date|date:"d M Y" }}</small></p>
+                    <a href="#" class="btn btn-outline-secondary btn-sm">Notify Me</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Call to Action -->
+<div class="bg-primary text-white p-5 rounded text-center">
+    <h2 class="mb-3">Ready to Watch?</h2>
+    <p class="lead mb-4">Book your movie tickets now and enjoy the best cinema experience</p>
+    <a href="{% url 'movie_list' %}" class="btn btn-light btn-lg">
+        Browse Movies & Book Tickets <i class="bi bi-arrow-right"></i>
+    </a>
+</div>
+{% endblock %}

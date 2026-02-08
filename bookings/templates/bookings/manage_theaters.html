@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Theaters - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">
+                <i class="bi bi-building"></i> Manage Theaters
+            </h1>
+            <p class="text-muted">Add, edit or remove theaters</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTheaterModal">
+                <i class="bi bi-plus-circle"></i> Add Theater
+            </button>
+        </div>
+    </div>
+
+    <!-- Theaters Grid -->
+    {% if theaters %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for theater in theaters %}
+        <div class="col">
+            <div class="card h-100 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">{{ theater.name }}</h5>
+                    <p class="text-muted">
+                        <i class="bi bi-geo-alt"></i> {{ theater.location }}
+                    </p>
+                    <div class="mb-3">
+                        <span class="badge bg-info">
+                            <i class="bi bi-people"></i> {{ theater.total_seats }} seats
+                        </span>
+                    </div>
+                    
+                    <!-- Showtimes for this theater -->
+                    <h6>Upcoming Shows:</h6>
+                    {% for showtime in theater.showtimes.all|slice:":3" %}
+                    <div class="border-start border-primary ps-2 mb-2">
+                        <small class="d-block">{{ showtime.movie.title }}</small>
+                        <small class="text-muted">
+                            {{ showtime.date|date:"d M" }} • {{ showtime.start_time|time:"h:i A" }}
+                        </small>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">No upcoming shows scheduled</p>
+                    {% endfor %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100">
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- No Theaters -->
+    <div class="text-center py-5">
+        <i class="bi bi-building display-1 text-muted mb-3"></i>
+        <h3 class="mb-3">No Theaters Found</h3>
+        <p class="text-muted mb-4">Add theaters to start scheduling showtimes.</p>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTheaterModal">
+            <i class="bi bi-plus-circle"></i> Add First Theater
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Theater Modal -->
+<div class="modal fade" id="addTheaterModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-building"></i> Add New Theater
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="#">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Theater Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control" name="location" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Total Seats</label>
+                        <input type="number" class="form-control" name="total_seats" min="50" max="1000" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Theater</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

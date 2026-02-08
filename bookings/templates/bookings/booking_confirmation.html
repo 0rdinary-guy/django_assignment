@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-success shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-check-circle-fill"></i> Booking Confirmed!
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Success Animation -->
+                <div class="text-center mb-4">
+                    <div class="display-1 text-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <h3 class="text-success">Thank You, {{ user.username }}!</h3>
+                    <p class="text-muted">Your booking has been confirmed successfully</p>
+                </div>
+
+                <!-- Booking Details -->
+                <div class="alert alert-info">
+                    <h5><i class="bi bi-info-circle"></i> Important Information</h5>
+                    <p class="mb-0">
+                        <strong>Payment Method:</strong> Cash on Delivery<br>
+                        Please bring exact change and arrive 30 minutes before showtime.
+                    </p>
+                </div>
+
+                <!-- Booking Summary -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded mb-3">
+                            <h6 class="text-muted">Booking Details</h6>
+                            <p class="mb-1"><strong>Booking ID:</strong> #{{ booking.id }}</p>
+                            <p class="mb-1"><strong>Booking Date:</strong> {{ booking.booking_date|date:"d M Y, h:i A" }}</p>
+                            <p class="mb-1"><strong>Status:</strong> 
+                                <span class="badge bg-success">{{ booking.status|title }}</span>
+                            </p>
+                            <p class="mb-1"><strong>Payment:</strong> 
+                                <span class="badge bg-warning text-dark">{{ booking.payment_method|title }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded mb-3">
+                            <h6 class="text-muted">Payment Summary</h6>
+                            <p class="mb-1"><strong>Tickets:</strong> {{ booking.seats }} seat(s)</p>
+                            <p class="mb-1"><strong>Price per ticket:</strong> ₹{{ booking.showtime.price }}</p>
+                            <hr>
+                            <h5 class="text-success">
+                                <strong>Total Amount:</strong> ₹{{ booking.total_price }}
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Movie Details -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Movie Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                {% if booking.showtime.movie.poster %}
+                                <img src="{{ booking.showtime.movie.poster.url }}" 
+                                     class="img-fluid rounded" 
+                                     alt="{{ booking.showtime.movie.title }}">
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <h4>{{ booking.showtime.movie.title }}</h4>
+                                <p class="text-muted">
+                                    <i class="bi bi-clock"></i> {{ booking.showtime.movie.duration }} mins | 
+                                    <i class="bi bi-tag"></i> {{ booking.showtime.movie.genre }} | 
+                                    <i class="bi bi-star"></i> {{ booking.showtime.movie.rating }}/10
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Showtime Details -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded mb-3">
+                            <h6><i class="bi bi-calendar-event"></i> Showtime Details</h6>
+                            <p class="mb-1"><strong>Date:</strong> {{ booking.showtime.date|date:"l, d M Y" }}</p>
+                            <p class="mb-1"><strong>Time:</strong> {{ booking.showtime.start_time|time:"h:i A" }}</p>
+                            <p class="mb-1"><strong>Duration:</strong> {{ booking.showtime.movie.duration }} minutes</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded mb-3">
+                            <h6><i class="bi bi-geo-alt"></i> Theater Details</h6>
+                            <p class="mb-1"><strong>Theater:</strong> {{ booking.showtime.theater.name }}</p>
+                            <p class="mb-1"><strong>Location:</strong> {{ booking.showtime.theater.location }}</p>
+                            <p class="mb-1"><strong>Available Seats:</strong> {{ booking.showtime.available_seats }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-triangle"></i> Important Instructions</h6>
+                    <ul class="mb-0">
+                        <li>Please carry your booking ID (#{{ booking.id }}) and ID proof</li>
+                        <li>Arrive at least 30 minutes before the showtime</li>
+                        <li>Pay cash to theater counter when collecting tickets</li>
+                        <li>Tickets are non-refundable but can be cancelled 2 hours before showtime</li>
+                        <li>For any queries, contact: support@moviebook.com</li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'movie_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-film"></i> Book More Movies
+                    </a>
+                    <div>
+                        <a href="{% url 'my_bookings' %}" class="btn btn-primary me-2">
+                            <i class="bi bi-ticket"></i> View My Bookings
+                        </a>
+                        <button onclick="window.print()" class="btn btn-outline-dark">
+                            <i class="bi bi-printer"></i> Print Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Print Styles -->
+<style>
+@media print {
+    .navbar, .alert, .btn, .col-md-3:last-child {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .text-success {
+        color: #000 !important;
+    }
+}
+</style>
+{% endblock %}

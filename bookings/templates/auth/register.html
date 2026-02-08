@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Movie Booking{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-person-plus"></i> Create New Account
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">
+                            <i class="bi bi-person"></i> Username
+                        </label>
+                        <input type="text" 
+                               name="username" 
+                               id="id_username" 
+                               class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                               required
+                               placeholder="Choose a username">
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.username.errors.0 }}
+                        </div>
+                        {% endif %}
+                        <small class="text-muted">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</small>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">
+                            <i class="bi bi-lock"></i> Password
+                        </label>
+                        <input type="password" 
+                               name="password1" 
+                               id="id_password1" 
+                               class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
+                               required
+                               placeholder="Enter a password">
+                        {% if form.password1.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.password1.errors.0 }}
+                        </div>
+                        {% endif %}
+                        <small class="text-muted">
+                            Your password must contain at least 8 characters and can't be entirely numeric.
+                        </small>
+                    </div>
+
+                    <!-- Password Confirmation -->
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">
+                            <i class="bi bi-lock-fill"></i> Confirm Password
+                        </label>
+                        <input type="password" 
+                               name="password2" 
+                               id="id_password2" 
+                               class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
+                               required
+                               placeholder="Confirm your password">
+                        {% if form.password2.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.password2.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-person-plus"></i> Register
+                        </button>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                        <label class="form-check-label text-muted" for="termsCheck">
+                            I agree to the <a href="#" class="text-decoration-none">Terms & Conditions</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                        </label>
+                    </div>
+                </form>
+
+                <!-- Divider -->
+                <div class="text-center my-3">
+                    <span class="text-muted">OR</span>
+                </div>
+
+                <!-- Login Link -->
+                <div class="text-center">
+                    <p class="mb-2">Already have an account?</p>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-box-arrow-in-right"></i> Login Here
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits of Registration -->
+        <div class="card mt-3 shadow-sm">
+            <div class="card-body">
+                <h6><i class="bi bi-star text-warning"></i> Benefits of Registration</h6>
+                <ul class="mb-0">
+                    <li>Book movie tickets online</li>
+                    <li>Cash on Delivery payment option</li>
+                    <li>View booking history</li>
+                    <li>Get exclusive offers and discounts</li>
+                    <li>Cancel bookings online</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

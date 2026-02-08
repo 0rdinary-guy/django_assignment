@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Showtime - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-1">
+                        <i class="bi bi-clock"></i> Add New Showtime
+                    </h1>
+                    <p class="text-muted">Schedule a movie showtime</p>
+                </div>
+                <a href="{% url 'manage_showtimes' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Showtimes
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Movie Selection -->
+                        <div class="mb-3">
+                            <label for="id_movie" class="form-label fw-bold">Movie *</label>
+                            <select name="movie" id="id_movie" class="form-select" required>
+                                <option value="">Select a movie...</option>
+                                {% for movie in movies %}
+                                <option value="{{ movie.id }}" {% if form.movie.value == movie.id %}selected{% endif %}>
+                                    {{ movie.title }} ({{ movie.genre }}, {{ movie.duration }}min)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% if form.movie.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.movie.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Theater Selection -->
+                        <div class="mb-3">
+                            <label for="id_theater" class="form-label fw-bold">Theater *</label>
+                            <select name="theater" id="id_theater" class="form-select" required>
+                                <option value="">Select a theater...</option>
+                                {% for theater in theaters %}
+                                <option value="{{ theater.id }}" {% if form.theater.value == theater.id %}selected{% endif %}>
+                                    {{ theater.name }} - {{ theater.location }} ({{ theater.total_seats }} seats)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% if form.theater.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.theater.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Date and Time Row -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="id_date" class="form-label fw-bold">Date *</label>
+                                <input type="date" 
+                                       name="date" 
+                                       id="id_date" 
+                                       class="form-control" 
+                                       value="{{ form.date.value|default:'' }}"
+                                       required>
+                                {% if form.date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.date.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_start_time" class="form-label fw-bold">Start Time *</label>
+                                <input type="time" 
+                                       name="start_time" 
+                                       id="id_start_time" 
+                                       class="form-control" 
+                                       value="{{ form.start_time.value|default:'' }}"
+                                       required>
+                                {% if form.start_time.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.start_time.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Price and Seats Row -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="id_price" class="form-label fw-bold">Ticket Price (₹) *</label>
+                                <input type="number" 
+                                       name="price" 
+                                       id="id_price" 
+                                       class="form-control" 
+                                       value="{{ form.price.value|default:'' }}"
+                                       min="100"
+                                       max="1000"
+                                       step="50"
+                                       required>
+                                {% if form.price.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.price.errors.0 }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Price per seat (₹100 - ₹1000)</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_available_seats" class="form-label fw-bold">Available Seats *</label>
+                                <input type="number" 
+                                       name="available_seats" 
+                                       id="id_available_seats" 
+                                       class="form-control" 
+                                       value="{{ form.available_seats.value|default:'' }}"
+                                       min="1"
+                                       max="300"
+                                       required>
+                                {% if form.available_seats.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.available_seats.errors.0 }}
+                                </div>
+                                {% endif %}
+                                <small class="text-muted">Maximum seats available for booking</small>
+                            </div>
+                        </div>
+
+                        <!-- Calculate End Time (optional) -->
+                        <div class="mb-3">
+                            <label for="id_end_time" class="form-label fw-bold">End Time (Optional)</label>
+                            <input type="time" 
+                                   name="end_time" 
+                                   id="id_end_time" 
+                                   class="form-control" 
+                                   value="{{ form.end_time.value|default:'' }}">
+                            {% if form.end_time.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.end_time.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">Will be auto-calculated if not provided</small>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a href="{% url 'manage_showtimes' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-calendar-plus"></i> Add Showtime
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate end time based on movie duration
+document.addEventListener('DOMContentLoaded', function() {
+    const movieSelect = document.getElementById('id_movie');
+    const startTimeInput = document.getElementById('id_start_time');
+    const endTimeInput = document.getElementById('id_end_time');
+    
+    // Store movie durations
+    const movieDurations = {
+        {% for movie in movies %}
+        '{{ movie.id }}': {{ movie.duration }},
+        {% endfor %}
+    };
+    
+    function calculateEndTime() {
+        const movieId = movieSelect.value;
+        const startTime = startTimeInput.value;
+        
+        if (movieId && startTime && movieDurations[movieId]) {
+            const duration = movieDurations[movieId];
+            const [hours, minutes] = startTime.split(':').map(Number);
+            
+            // Add duration to start time
+            const totalMinutes = hours * 60 + minutes + duration;
+            const endHours = Math.floor(totalMinutes / 60) % 24;
+            const endMinutes = totalMinutes % 60;
+            
+            // Format as HH:MM
+            const formattedEndTime = 
+                endHours.toString().padStart(2, '0') + ':' + 
+                endMinutes.toString().padStart(2, '0');
+            
+            endTimeInput.value = formattedEndTime;
+        }
+    }
+    
+    movieSelect.addEventListener('change', calculateEndTime);
+    startTimeInput.addEventListener('change', calculateEndTime);
+});
+</script>
+{% endblock %}

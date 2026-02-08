@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">
+                <i class="bi bi-ticket"></i> My Bookings
+            </h1>
+            <p class="text-muted">View and manage your movie bookings</p>
+        </div>
+        <a href="{% url 'movie_list' %}" class="btn btn-outline-primary">
+            <i class="bi bi-film"></i> Book More Movies
+        </a>
+    </div>
+
+    {% if bookings %}
+    <!-- Bookings List -->
+    <div class="row">
+        {% for booking in bookings %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100 {% if booking.status == 'cancelled' %}border-danger{% elif booking.status == 'confirmed' %}border-success{% else %}border-warning{% endif %}">
+                <div class="card-body">
+                    <!-- Booking Header -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5 class="card-title mb-1">{{ booking.showtime.movie.title }}</h5>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-calendar"></i> {{ booking.showtime.date|date:"d M Y" }} • 
+                                <i class="bi bi-clock"></i> {{ booking.showtime.start_time|time:"h:i A" }}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge {% if booking.status == 'confirmed' %}bg-success{% elif booking.status == 'cancelled' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ booking.status|title }}
+                            </span>
+                            <br>
+                            <small class="text-muted">ID: #{{ booking.id }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Booking Details -->
+                    <div class="mb-3">
+                        <p class="mb-1">
+                            <i class="bi bi-building"></i> 
+                            <strong>Theater:</strong> {{ booking.showtime.theater.name }}
+                        </p>
+                        <p class="mb-1 text-muted small">
+                            <i class="bi bi-geo-alt"></i> {{ booking.showtime.theater.location }}
+                        </p>
+                    </div>
+
+                    <!-- Seats and Price -->
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <p class="mb-1"><strong>Seats:</strong></p>
+                            <h5>{{ booking.seats }}</h5>
+                        </div>
+                        <div class="col-6 text-end">
+                            <p class="mb-1"><strong>Total:</strong></p>
+                            <h5 class="text-success">₹{{ booking.total_price }}</h5>
+                        </div>
+                    </div>
+
+                    <!-- Payment Info -->
+                    <div class="mb-3">
+                        <p class="mb-1"><strong>Payment:</strong> {{ booking.payment_method|title }}</p>
+                        <p class="mb-0 text-muted small">
+                            <i class="bi bi-clock-history"></i> Booked on {{ booking.booking_date|date:"d M Y, h:i A" }}
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        {% if booking.status == 'confirmed' %}
+                        <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-x-circle"></i> Cancel Booking
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'movie_detail' booking.showtime.movie.id %}" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-info-circle"></i> View Movie
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="card shadow mt-4">
+        <div class="card-body">
+            <h5 class="card-title">
+                <i class="bi bi-bar-chart"></i> Booking Summary
+            </h5>
+            <div class="row text-center">
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 bg-light rounded">
+                        <h3 class="text-primary mb-0">{{ bookings.count }}</h3>
+                        <p class="text-muted mb-0">Total Bookings</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 bg-light rounded">
+                        <h3 class="text-success mb-0">{{ confirmed_count }}</h3>
+                        <p class="text-muted mb-0">Confirmed</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 bg-light rounded">
+                        <h3 class="text-danger mb-0">{{ cancelled_count }}</h3>
+                        <p class="text-muted mb-0">Cancelled</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="p-3 bg-light rounded">
+                        <h3 class="text-info mb-0">₹{{ total_spent }}</h3>
+                        <p class="text-muted mb-0">Total Spent</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- No Bookings -->
+    <div class="text-center py-5">
+        <i class="bi bi-ticket display-1 text-muted mb-3"></i>
+        <h3 class="mb-3">No Bookings Yet</h3>
+        <p class="text-muted mb-4">You haven't made any bookings yet. Start by browsing available movies.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{% url 'movie_list' %}" class="btn btn-primary">
+                <i class="bi bi-film"></i> Browse Movies
+            </a>
+            <a href="{% url 'showtime_list' %}" class="btn btn-outline-primary">
+                <i class="bi bi-clock"></i> View Showtimes
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-5px);
+}
+.badge {
+    font-size: 0.8em;
+}
+</style>
+{% endblock %}

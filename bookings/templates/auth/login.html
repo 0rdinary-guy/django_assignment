@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Movie Booking{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-box-arrow-in-right"></i> Login to Your Account
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">
+                            <i class="bi bi-person"></i> Username
+                        </label>
+                        <input type="text" 
+                               name="username" 
+                               id="id_username" 
+                               class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                               required
+                               placeholder="Enter your username">
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.username.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">
+                            <i class="bi bi-lock"></i> Password
+                        </label>
+                        <input type="password" 
+                               name="password" 
+                               id="id_password" 
+                               class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                               required
+                               placeholder="Enter your password">
+                        {% if form.password.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.password.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Hidden next parameter -->
+                    {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Divider -->
+                <div class="text-center my-4">
+                    <span class="text-muted">OR</span>
+                </div>
+
+                <!-- Registration Link -->
+                <div class="text-center">
+                    <p class="mb-2">Don't have an account?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus"></i> Create New Account
+                    </a>
+                </div>
+
+                <!-- Demo Credentials -->
+                <div class="alert alert-info mt-4">
+                    <h6><i class="bi bi-info-circle"></i> Demo Credentials</h6>
+                    <p class="mb-0">
+                        <strong>Username:</strong> demo_user<br>
+                        <strong>Password:</strong> demopassword123
+                    </p>
+                    <small class="text-muted">Use these to test the application</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
